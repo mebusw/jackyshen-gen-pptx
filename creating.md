@@ -94,6 +94,39 @@ slide.addText("Title", {
 });
 ```
 
+### 页码与页脚（默认不生成）
+
+**默认不生成页码。** 除非用户明确要求“加页码 / 第 X 页 / slide number”，不要在幻灯片上放任何页码或页脚编号。
+
+原因有两个：给每页编号会给正文页平白添一行噪音，还和内容区抢注意力；而 PowerPoint、Keynote、PDF 放映时通常已经自带页码，重复出现只会打架。**页码是放映系统或交付方的职责，不是幻灯片作者的职责。**
+
+**默认写法：什么都不写。** 不要在生成脚本里维护 `page` 计数器，也不要画页脚条。
+
+```javascript
+// ❌ 默认不要这样写
+let page = 0;
+slide.addText(String(page), { x:9.2, y:5.2, w:0.4, h:0.2, fontSize:8, color:'A8B2BD' });
+```
+
+**用户明确要求时才加**，并且只加在正文页（封面与章节页通常不加）：
+
+```javascript
+let page = 0;
+function contentSlide(title) {
+  const s = p.addSlide();
+  page++;
+  if (page > 1) {
+    s.addText(String(page), {
+      x: 9.1, y: 5.15, w: 0.4, h: 0.25,
+      fontFace: F, fontSize: 8, color: 'A8B2BD', align: 'right', margin: 0
+    });
+  }
+  return s;
+}
+```
+
+如果模板或母版自带页码占位符，交付前检查是否需要删掉——不要两套并存。
+
 ---
 
 ## 第三部分：列表与项目符号
@@ -837,7 +870,9 @@ titleSlide.addText("My Title", { placeholder: "title" });
     pres.layout = '16x9';                     // ❌ 错误：UNKNOWN-LAYOUT
     ```
 
-12. **所有元素必须位于幻灯片边界内** — 装饰元素也要遵守边界规则
+12. **默认不要加页码** — 除非用户明确要求，不要在幻灯片上放页码、页脚编号或“第 X 页”。详见第二部分「页码与页脚」。
+
+13. **所有元素必须位于幻灯片边界内** — 装饰元素也要遵守边界规则
     - 幻灯片尺寸：10" x 5.625" (16:9)
     - 所有元素 x ≥ 0, y ≥ 0, x+w ≤ 10, y+h ≤ 5.625
     - 延伸到边界外（如 x: -1）的装饰元素可能引发渲染问题
